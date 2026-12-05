@@ -83,7 +83,7 @@ Reward cards per medal (Bronze / Silver / Gold / Platinum):
 - Reward messages are written in your chosen language.
 - You can turn rewards off completely (see settings).
 
-### Ranks, achievements and mastery
+### Ranks
 - **100 ranks** with real military grades (BEAR or USEC names depending on your side). Each new grade gives epic reward cards; other ranks give a common item.
 
 ### 7‑day streak and the safe
