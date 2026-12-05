@@ -201,7 +201,7 @@ Bugs and feedback: open an issue on GitHub.
 
 ## Credits
 
-- Mod, cardboard targets, 3D switch and FONY tablet design: **PraED_TV** (PraED-lab)
+- Mod, cardboard targets, 3D switch and FONY tablet design: **PraED_LAB**
 - Safe sound: Sound Fishing (LESF license, royalty free)
 - All other content is original.
 
