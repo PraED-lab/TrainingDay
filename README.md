@@ -85,9 +85,6 @@ Reward cards per medal (Bronze / Silver / Gold / Platinum):
 
 ### Ranks, achievements and mastery
 - **100 ranks** with real military grades (BEAR or USEC names depending on your side). Each new grade gives epic reward cards; other ranks give a common item.
-- **12 achievements** (first medal, sub‑0.5 MOA group, 1.5 s quick fire, 30‑day streak, gold with a .50 cal…).
-- **Weapon mastery**: the more you use a weapon in challenges, the higher its mastery level (+3% XP per level).
-- **Arsenal**: your best result with every weapon, for every challenge.
 
 ### 7‑day streak and the safe
 Complete at least one daily challenge per day to keep your streak. Days 1 to 6 give XP; on **day 7** a **safe** opens with **2 epic items**. Your streak also gives up to **+100% XP** on daily challenges.
