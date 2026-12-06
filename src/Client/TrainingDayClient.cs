@@ -229,13 +229,14 @@ namespace PraEDLab.TrainingDay
             }
             catch (Exception e) { PostersPlugin.Log.LogWarning("[range day] touche : " + e.Message); }
             try { TDHint.Tick(); } catch (Exception e) { PostersPlugin.Log.LogWarning("[rappel] " + e.Message); }
-            try { TDLaptop.Tick(); } catch (Exception e) { PostersPlugin.Log.LogWarning("[pc] " + e.Message); }
             try { TDPoppers.Tick(range); } catch (Exception e) { PostersPlugin.Log.LogWarning("[poppers] " + e.Message); }
             try { TDSwitch.Tick(range); } catch (Exception e) { PostersPlugin.Log.LogWarning("[interrupteur] " + e.Message); }
             // en raid : rien du tout (avant, un FindObjectOfType toutes les 3 s coutait des perfs)
             bool hid = false; try { hid = Comfort.Common.Singleton<EFT.GameWorld>.Instantiated && Comfort.Common.Singleton<EFT.GameWorld>.Instance is HideoutGameWorld; } catch { }
             if (!hid) { nightOn = false; wasOut = true; return; }
             if (wasOut) { wasOut = false; seen.Clear(); tvs.Clear(); range = null; next = Time.unscaledTime + 2f; PostersPlugin.Log.LogInfo("[tv] retour de raid : teles rebranchees"); }
+            // 1.1.23 : ecran du PC seulement dans la planque (en raid, sa recherche toutes les 2 s faisait une micro-saccade)
+            try { TDLaptop.Tick(); } catch (Exception e) { PostersPlugin.Log.LogWarning("[pc] " + e.Message); }
             if (range == null) nightOn = false; else { Night(); Sharp(); if (tvs.Count >= 3) RangeDay.Ensure(tvs.SelectMany(x => x.screens).Where(x => x != null).ToList()); StandTargets.Tick(range, nightOn); }   // 0.1.88 : cartons sur les cibles du fond
             // stand ameliore (niveau 2 -> 3) : les teles sont remplacees, on rebranche les nouvelles
             if (tvs.Count > 0 && Time.unscaledTime > lostNext) { lostNext = Time.unscaledTime + 2f; if (tvs.Any(x => x.screens.Any(r => r == null || !r.gameObject.activeInHierarchy))) { seen.Clear(); tvs.Clear(); range = null; next = 0f; PostersPlugin.Log.LogInfo("[tv] stand modifie : teles rebranchees"); } }

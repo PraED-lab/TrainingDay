@@ -29,7 +29,7 @@ namespace PraEDLab.TrainingDay
             PostersPlugin.Log.LogInfo("[nettoyage] cibles papier remplacees : " + paper + ", surfaces peintes nettoyees : " + painted + ", systemes d'impacts vides : " + sys + ", trous des cartons enleves : " + cart);
             try { RangeGame.Snd(EFT.UI.EUISoundType.MenuInspectorWindowOpen); } catch { }
         }
-        internal const string Ver = "1.1.22";
+        internal const string Ver = "1.1.24";
         void Awake()
         {
             DLog.cDebug = Config.Bind("Training Day", "Debug logs", false, "Writes Training Day diagnostic lines in the BepInEx log (for bug reports). Warnings and errors are always written");
@@ -123,6 +123,8 @@ namespace PraEDLab.TrainingDay
             try
             {
                 if (shotResult == null || !shotResult.IsFirstHit) return;
+                // 1.1.24 : tirs ignores hors de la planque (en raid, chaque tir, bots compris, etait traite pour rien)
+                if (!(Comfort.Common.Singleton<EFT.GameWorld>.Instance is HideoutGameWorld)) return;
                 var swT = System.Diagnostics.Stopwatch.StartNew();   // 0.1.114 : chrono du traitement d'un tir
                 if (Time.frameCount == lastFrame && (shotResult.HitPoint - lastHit).sqrMagnitude < 1e-6f) return;
                 lastFrame = Time.frameCount; lastHit = shotResult.HitPoint; if (TDLaptop.Running) TDLaptop.Shots++;

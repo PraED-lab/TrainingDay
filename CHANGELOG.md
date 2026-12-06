@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.24 — performance fix
+
+- Fixed micro-stutters in raid (about every 2 seconds): the range PC screen was searched for even outside the hideout.
+- Shots are no longer processed outside the hideout (yours or the bots'). Training Day now does nothing at all during raids.
+
 ## 1.1.22 — first release as a standalone mod
 
 Training Day is now a standalone mod, separated from the **Hideout Posters beta** where it started as *Range Day*. Everything was rewritten.

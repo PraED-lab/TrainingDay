@@ -2,7 +2,7 @@
 
 **Training Day** turns the shooting range of your SPT hideout into a full training ground: daily challenges, medals, ranks, rewards sent by message, custom cardboard targets with real bullet holes, a night mode, a 7‑day streak safe and much more.
 
-Version **1.1.22** · SPT **4.1.6** · Client (BepInEx) + server mod · 16 languages
+Version **1.1.24** · SPT **4.1.6** · Client (BepInEx) + server mod · 16 languages
 
 ![Training Day window](images/defis_en.png)
 
