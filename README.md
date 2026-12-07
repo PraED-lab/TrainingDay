@@ -134,6 +134,8 @@ French, English, German, Spanish, Italian, Portuguese, Polish, Russian, Czech, S
 
 To update, extract the new zip over the old one. Your progress is kept.
 
+**Requirement:** the range screens (TVs and laptop) only exist from shooting range level 2. At level 1, open Training Day with F6 inside the range area.
+
 ---
 
 ## Settings (F12)
