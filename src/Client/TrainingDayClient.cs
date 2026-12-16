@@ -569,14 +569,16 @@ namespace PraEDLab.TrainingDay
             catch (Exception e) { PostersPlugin.Log.LogWarning("[range day] patch : " + e.Message); }
         }
         // 0.1.185 : touche F6 (reglable) : ouvre Training Day dans la zone du stand, meme arme en main
-        static BoxCollider zone; static float zoneNext;
+        static BoxCollider zone; static object zoneWorld;
         internal static BoxCollider Zone { get { return zone; } }
         internal static bool InZone(Camera cam)
         {
             if (cam == null) return false;
-            if (zone == null && Time.unscaledTime > zoneNext)
+            // 1.1.25 : une seule recherche par entree dans la planque (avant : toutes les 5 s = micro-saccades sans stand de tir)
+            object w = null; try { w = Comfort.Common.Singleton<EFT.GameWorld>.Instantiated ? (object)Comfort.Common.Singleton<EFT.GameWorld>.Instance : null; } catch { }
+            if (zone == null && w != null && !ReferenceEquals(w, zoneWorld))
             {
-                zoneNext = Time.unscaledTime + 5f;
+                zoneWorld = w;
                 foreach (var t in UnityEngine.Object.FindObjectsOfType<EFT.Hideout.ShootingRange.ShootingAreaTrigger>()) { var bc = t.GetComponent<BoxCollider>(); if (bc != null) { zone = bc; break; } }
                 PostersPlugin.Log.LogInfo("[range day] zone du stand : " + (zone != null ? zone.bounds.size.ToString("F1") : "introuvable"));
             }
@@ -1404,7 +1406,7 @@ namespace PraEDLab.TrainingDay
                     if (now >= nextDesig) { int nd = UnityEngine.Random.Range(0, 2); prevDesig = desig; desig = (desig + 1 + nd) % 3; nextDesig = now + 1.5f; desigScored = false; }
                     if (now >= railNext) { railMoving = !railMoving; railNext = now + (railMoving ? UnityEngine.Random.Range(2.5f, 4.5f) : UnityEngine.Random.Range(2f, 3.5f)); Rail(railMoving ? "Shooting" : "Stop"); }
                     if (desig != lastDesig) { lastDesig = desig; desigAt = Time.unscaledTime; Voice(desig == 0 ? EPhraseTrigger.LeftFlank : desig == 1 ? EPhraseTrigger.InTheFront : EPhraseTrigger.RightFlank, false); Snd(EFT.UI.EUISoundType.MenuCheckBox); }
-                    big.text = Side[desig]; big.transform.localScale = Vector3.one * 0.8f;
+                    big.text = RDTranslate.Tr(Side[desig]); big.transform.localScale = Vector3.one * 0.8f;
                     small.text = score + " pts  ·  " + Mathf.Max(0f, 20f - (now - t0)).ToString("0") + " s";
                     if (now - t0 >= 20f) Finish();
                     return;

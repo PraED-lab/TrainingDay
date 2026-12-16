@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.26 — translation fix
+
+- Fixed the "On command" challenge: the LEFT / MIDDLE / RIGHT call at the top of the screen no longer flickers between French and your language.
+
+## 1.1.25 — performance fix (hideout)
+
+- Fixed micro-stutters in the hideout for players without a shooting range: the mod searched for the range every 5 seconds. It now searches only once each time you enter the hideout.
+
 ## 1.1.24 — performance fix
 
 - Fixed micro-stutters in raid (about every 2 seconds): the range PC screen was searched for even outside the hideout.
