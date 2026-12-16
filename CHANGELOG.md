@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.1.26 — translation fix
+## 1.1.27 — translation fix
 
 - Fixed the "On command" challenge: the LEFT / MIDDLE / RIGHT call at the top of the screen no longer flickers between French and your language.
+- Code cleanup (unused code removed).
 
 ## 1.1.25 — performance fix (hideout)
 

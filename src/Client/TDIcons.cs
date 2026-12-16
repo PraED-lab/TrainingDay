@@ -480,7 +480,7 @@ namespace PraEDLab.TrainingDay
         // 0.1.99 : traces de balles sur les cartons (vues aussi par les teles, qui filment le carton)
         // 0.1.104 : retour aux trous de la 0.1.102 (rond noir + anneau clair), valides en jeu
         const float HoleSize = 0.034f; const int HoleMax = 80;
-        static UnityEngine.Material holeMat; static readonly System.Collections.Generic.Dictionary<string, byte[]> mask = new System.Collections.Generic.Dictionary<string, byte[]>();
+        static readonly System.Collections.Generic.Dictionary<string, byte[]> mask = new System.Collections.Generic.Dictionary<string, byte[]>();
         static readonly System.Collections.Generic.Dictionary<string, int> maskW = new System.Collections.Generic.Dictionary<string, int>();
         static int holesLogged;
         // 0.1.110 : touche de nettoyage (F9) : enleve tous les trous des cartons
@@ -579,26 +579,6 @@ namespace PraEDLab.TrainingDay
             catch { }
             dim.Remove(it.ftex); UnityEngine.Object.Destroy(it.ftex); if (it.mtex != null) UnityEngine.Object.Destroy(it.mtex); if (it.dtex != null) UnityEngine.Object.Destroy(it.dtex);
             it.ftex = null; it.mtex = null; it.dtex = null; it.fpx = null; it.mpx = null; it.dpx = null; it.forig = null; it.morig = null; it.dorig = null;
-        }
-        static UnityEngine.Material HoleMat()
-        {
-            if (holeMat != null) return holeMat;
-            const int N = 64; var t = new UnityEngine.Texture2D(N, N, UnityEngine.TextureFormat.RGBA32, false); var px = new UnityEngine.Color32[N * N];   // 0.1.101 : sans mipmaps, sinon le trou s'efface de loin (lunette)
-            var rnd = new System.Random(1234); var ra = new float[24]; var rb = new float[24]; for (int i = 0; i < 24; i++) { ra[i] = (float)rnd.NextDouble(); rb[i] = (float)rnd.NextDouble(); }
-            for (int y = 0; y < N; y++) for (int x = 0; x < N; x++)
-            {
-                float dx = (x + 0.5f) / N - 0.5f, dy = (y + 0.5f) / N - 0.5f, r = UnityEngine.Mathf.Sqrt(dx * dx + dy * dy) * 2f;
-                float a = (UnityEngine.Mathf.Atan2(dy, dx) / (2f * UnityEngine.Mathf.PI) + 0.5f) * 24f; int i0 = (int)a % 24, i1 = (i0 + 1) % 24; float f = a - (int)a;
-                float core = 0.40f + 0.10f * UnityEngine.Mathf.Lerp(ra[i0], ra[i1], f), ring = 0.66f + 0.18f * UnityEngine.Mathf.Lerp(rb[i0], rb[i1], f);
-                UnityEngine.Color32 c;
-                if (r < core) c = new UnityEngine.Color32(0, 0, 0, 0);   // 0.1.113 : le trou est vide (on voit a travers)
-                else if (r < ring) { byte g = (byte)UnityEngine.Mathf.Lerp(60f, 120f, (r - core) / (ring - core)); c = new UnityEngine.Color32(g, (byte)(g * 0.93f), (byte)(g * 0.85f), 255); }   // carton dechire / trace de la balle
-                else c = new UnityEngine.Color32(0, 0, 0, 0);
-                px[y * N + x] = c;
-            }
-            t.SetPixels32(px); t.filterMode = UnityEngine.FilterMode.Bilinear; t.wrapMode = UnityEngine.TextureWrapMode.Clamp; t.hideFlags = UnityEngine.HideFlags.DontUnloadUnusedAsset; t.Apply(true, true);
-            holeMat = new UnityEngine.Material(sh); holeMat.mainTexture = t; if (holeMat.HasProperty("_Cutoff")) holeMat.SetFloat("_Cutoff", 0.5f); holeMat.hideFlags = UnityEngine.HideFlags.DontUnloadUnusedAsset;
-            return holeMat;
         }
         static bool Opaque(string id, float u, float v)
         {

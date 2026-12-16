@@ -18,7 +18,6 @@ namespace PraEDLab.TrainingDay
         readonly List<Item> items = new List<Item>(); int N;
         static readonly string[] Dist = { "15 M MIN", "15 M MIN", "LIBRE", "LIBRE", "15 M MIN", "RAIL", "LIBRE" };
         static readonly string[] Ammo = { "5 BALLES", "3 BALLES", "3 CIBLES", "10 BALLES", "1 BALLE", "20 SECONDES" };
-        static readonly string[] Rew = { "+100 XP", "+250 XP · 1 carte", "+500 XP · carte rare", "+1000 XP · épique" };
 
         internal static void Show()
         {

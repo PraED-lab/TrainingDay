@@ -81,7 +81,7 @@ namespace PraEDLab.TrainingDay
             SpotterScope.cHold = c.Bind("Training Day", "Spotter scope zoom time (s)", 8f, new BepInEx.Configuration.ConfigDescription("Seconds the TV stays zoomed on your hole after each shot, then it goes back", new BepInEx.Configuration.AcceptableValueRange<float>(1f, 120f)));
         }
         readonly System.Collections.Generic.HashSet<int> seen = new System.Collections.Generic.HashSet<int>();
-        float next; static Shader unlit;
+        float next;
         EFT.Hideout.ShootingRange.PaperTargetControl range;
         static string PathOf(Transform t) { var s = t.name; for (t = t.parent; t != null; t = t.parent) s = t.name + "/" + s; return s; }
         // mode nuit au stand : on eteint les lampes du stand (les neons des affiches et les teles restent allumes)
@@ -667,7 +667,6 @@ namespace PraEDLab.TrainingDay
         internal static int Xp() { LoadRecs(); return Math.Max(0, xp); }
         internal static int Rank() { int r = 1, x = Xp(); while (r < 100 && x >= Need(r)) { x -= Need(r); r++; } return r; }
         internal static int Into() { int r = 1, x = Xp(); while (r < 100 && x >= Need(r)) { x -= Need(r); r++; } return x; }
-        internal static float Frac() { int r = Rank(); return r >= 100 ? 1f : Mathf.Clamp01(Into() / (float)Need(r)); }
         internal static bool IsUsec()
         {
             try { var gw = Comfort.Common.Singleton<EFT.GameWorld>.Instance; var pl = gw != null ? gw.MainPlayer : null; return pl != null && pl.Side == EFT.EPlayerSide.Usec; } catch { return false; }
@@ -678,15 +677,6 @@ namespace PraEDLab.TrainingDay
             string n = g < Common.Length ? Common[g] : (IsUsec() ? Usec : Bear)[Math.Min(17, g - Common.Length)];
             return n.ToUpperInvariant() + "  " + roman[lv];
         }
-        internal static void RankReward(int rk, out string txt, out Color c)
-        {
-            if (rk >= 100) { txt = "Épique"; c = new Color(0.76f, 0.64f, 0.96f); return; }   // 1.1.16 : le rang 100 donne un objet epique (plus de legendaire)
-            if ((rk - 1) % 4 == 0) { int g = (rk - 1) / 4; var all = Common.Concat((IsUsec() ? Usec : Bear).Take(18)).ToArray(); txt = "Épique · " + (g < all.Length ? all[g] : ""); c = new Color(0.76f, 0.64f, 0.96f); return; }
-            if (rk % 10 == 0) { txt = "?"; c = new Color(0.73f, 0.64f, 0.92f); return; }
-            txt = "Commun"; c = new Color(0.62f, 0.89f, 0.69f);   // 1.1.16 : le jeu donne un commun (plus de peu commun)
-        }
-        internal static string DoneLine() { var l = Today(); int n = 0; for (int i = 0; i < l.Count; i++) if (DoneMedal(i) != null) n++; return n + " / " + l.Count; }
-        internal static string XpLine() { int r = Rank(); return r >= 100 ? "RANG MAXIMUM" : Into() + " / " + Need(r) + " XP vers le rang " + (r + 1); }
         static int missN; static float voiceAt, railNext; static bool railMoving; static EFT.Hideout.ShootingRange.RailTargetControl railCtl;
         // cibles mobiles (designation) : on pilote le rail du jeu, ca roule quelques secondes puis ca s'arrete
         static void Rail(string what)
@@ -720,8 +710,6 @@ namespace PraEDLab.TrainingDay
         }
         // ---------- les 4 defis permanents ----------
         internal static readonly string[] Names = { "TIR GROUPÉ", "DANS LE MILLE", "TIR RAPIDE", "UNE BALLE, UNE CIBLE", "COUP UNIQUE", "SUR ORDRE", "CHASSE DE NUIT" };
-        internal static readonly string[] Quick = { "5 balles dans la même cible, le plus serré possible", "3 balles au plus près du centre de la cible", "Touche 3 cibles différentes le plus vite possible", "10 balles : touche, vise le centre, ne rate pas", "Une seule balle, au plus près du centre", "20 s : tire sur la cible suspendue annoncée (gauche, milieu, droite)", "30 s dans le noir : touche le carton qui s'allume" };
-        internal static readonly string[] Kick = { "5 BALLES  ·  15 M MINIMUM", "3 BALLES  ·  15 M MINIMUM", "3 CIBLES  ·  AU PLUS VITE", "10 BALLES  ·  POINTS", "1 BALLE  ·  15 M MINIMUM", "20 SECONDES  ·  RÉFLEXES", "30 SECONDES  ·  NUIT" };
         internal static readonly string[] Desc = {
             "Tire 5 balles sur une même cible : une de tes affiches ou une cible du stand. On mesure l'écart entre tes deux trous les plus éloignés, ramené à la distance (MOA). Une balle à côté rend le tir incomplet.",
             "Tire 3 balles au plus près du centre de la cible. On mesure la distance moyenne de tes trous au centre, ramenée à la distance (MOA). Une balle à côté rend le tir incomplet.",
@@ -730,20 +718,11 @@ namespace PraEDLab.TrainingDay
             "Une seule balle, le plus près possible du centre de la cible. Pas le droit à l'erreur : toute la pression est sur un tir.",
             "20 secondes. Tire sur les 3 cibles suspendues au rail. L'écran annonce laquelle : GAUCHE, MILIEU ou DROITE, et elle change toutes les 1,5 s. +10 sur la bonne, −10 sur la mauvaise, −5 à côté.",
             "30 secondes, lumières coupées. Un des 3 cartons du fond s'allume, puis un autre toutes les 1,6 s. +10 sur le carton allumé, −5 sur un carton éteint ou à côté. L'otage reste interdit. Les NVG sont tes amies." };
-        internal static readonly string[][] Med = { new[] { "BRONZE  ≤ 16 MOA", "ARGENT  ≤ 9 MOA", "OR  ≤ 4 MOA", "PLATINE  ≤ 3 MOA" }, new[] { "BRONZE  ≤ 15 MOA", "ARGENT  ≤ 8 MOA", "OR  ≤ 3,5 MOA", "PLATINE  ≤ 2,6 MOA" }, new[] { "BRONZE  ≤ 6 s", "ARGENT  ≤ 3,5 s", "OR  ≤ 2 s", "PLATINE  ≤ 1,6 s" }, new[] { "BRONZE  ≥ 80 pts", "ARGENT  ≥ 110 pts", "OR  ≥ 130 pts", "PLATINE  ≥ 140 pts" }, new[] { "BRONZE  ≤ 10 MOA", "ARGENT  ≤ 5 MOA", "OR  ≤ 2 MOA", "PLATINE  ≤ 1,4 MOA" }, new[] { "BRONZE  ≥ 60 pts", "ARGENT  ≥ 100 pts", "OR  ≥ 140 pts", "PLATINE  ≥ 180 pts" }, new[] { "BRONZE  ≥ 40 pts", "ARGENT  ≥ 80 pts", "OR  ≥ 120 pts", "PLATINE  ≥ 150 pts" } };
         static readonly float[][] Thr = { new[] { 16f, 9f, 4f, 3f }, new[] { 15f, 8f, 3.5f, 2.6f }, new[] { 6f, 3.5f, 2f, 1.6f }, new[] { 80f, 110f, 130f, 140f }, new[] { 10f, 5f, 2f, 1.4f }, new[] { 60f, 100f, 140f, 180f }, new[] { 40f, 80f, 120f, 150f } };
         internal static readonly float[] Diff = { 1.3f, 1.3f, 1f, 0.6f, 1.6f, 1f, 1.2f };
-        internal static readonly string[] DiffName = { "DIFFICILE", "DIFFICILE", "MOYEN", "FACILE", "TRÈS DIFFICILE", "MOYEN", "DIFFICILE" };
         static readonly string[] Unit = { "MOA", "MOA", "s", "pts", "MOA", "pts", "pts" };
         static int mode;
         static bool Lower(int m) { return m != 3 && m != 5 && m != 6; }
-        internal static string RecordsText(int m)
-        {
-            LoadRecs(); var mine = recs.Where(kv => kv.Key.StartsWith(m + ":") && kv.Value.Key != "?" && !kv.Key.EndsWith(":?")).ToList();
-            if (mine.Count == 0) return "<color=#7fa9a3>TES RECORDS</color>\n\nAucun pour l'instant.\nChaque arme garde son meilleur résultat.";
-            var ord = Lower(m) ? mine.OrderBy(kv => kv.Value.Value) : mine.OrderByDescending(kv => kv.Value.Value);
-            return "<color=#7fa9a3>TES RECORDS</color>\n\n" + string.Join("\n", ord.Take(8).Select(kv => kv.Value.Key + "  <color=#d9b46a>" + kv.Value.Value.ToString(m == 3 || m == 5 ? "0" : "0.0") + " " + Unit[m] + "</color>").ToArray());
-        }
         static float ClassK(EFT.InventoryLogic.Weapon w, out string fam)
         {
             fam = "fusil d'assaut"; if (w == null) return 1f;
@@ -768,24 +747,10 @@ namespace PraEDLab.TrainingDay
         internal static void ClaimCrate(string[] tpls) { int s = Streak(); if (s <= 0 || s % 7 != 0 || crateGot == s) return; crateGot = s; SaveRecs(); for (int i = 0; i < 2; i++) SendReward(4, "coffre-fort · 7 jours", tpls != null && i < tpls.Length ? tpls[i] : null);   /* 0.1.217 : les 2 objets tires avant, pour les afficher */ PostersPlugin.Log.LogInfo("[serie] coffre ouvert : 2 recompenses epiques envoyees (serie " + s + ")"); }   /* 0.1.204 : 2 legendaires */
         static readonly System.Collections.Generic.HashSet<int> junkGiven = new System.Collections.Generic.HashSet<int>();
         internal static readonly string[] AchName = { "PREMIER PAS", "CHIRURGIEN", "PLUS VITE QUE TON OMBRE", "PAS UNE BALLE PERDUE", "NOCTAMBULE", "SANS VISER", "FIDÈLE", "COLLECTIONNEUR", "TOUT L'OR DU STAND", "GROS CALIBRE", "MAÎTRE ARMURIER", "ŒIL DE LYNX" };
-        internal static readonly string[] AchDesc = { "Une première médaille", "Groupement ≤ 0,5 MOA", "Chrono en 1,5 s ou moins", "Économie à 140 points ou plus", "10 défis réussis en mode nuit", "Un or en tir au jugé", "30 jours de série", "Des défis avec 20 armes", "L'or sur les 6 défis permanents", "Un or au 12,7 mm", "Une arme en maîtrise 10", "Désignation à 180 points ou plus" };
         internal static readonly System.Collections.Generic.HashSet<int> ach = new System.Collections.Generic.HashSet<int>(); static int nightWins, missRun;
-        internal static int AchCount() { LoadRecs(); return ach.Count; }
         static string Unlock(int id) { if (!ach.Add(id)) return ""; SaveRecs(); RangeDayUI.ShowCards(3, "succès " + AchName[id]); PostersPlugin.Log.LogInfo("[range day] succes : " + AchName[id]); return "\n<color=#f0cd86>SUCCÈS DÉBLOQUÉ : " + AchName[id] + "</color>"; }
         internal static readonly System.Collections.Generic.Dictionary<string, int> mastery = new System.Collections.Generic.Dictionary<string, int>();
         internal static int MLevel(int n) { int l = 1, need = 3; while (l < 10 && n >= need) { n -= need; l++; need += 2; } return l; }
-        internal static readonly string[] UnitA = { " MOA", " MOA", " s", " pts", " MOA", " pts", " pts" };
-        internal static System.Collections.Generic.List<string[]> ArsenalRows()
-        {
-            LoadRecs(); var byW = new System.Collections.Generic.Dictionary<string, string[]>();
-            foreach (var kv in recs)
-            {
-                int c = kv.Key.IndexOf(':'); if (c < 0) continue; int m; if (!int.TryParse(kv.Key.Substring(0, c), out m) || m < 0 || m > 5) continue;
-                var w = kv.Key.Substring(c + 1); if (w == "?" || kv.Value.Key == "?") continue; string[] row; if (!byW.TryGetValue(w, out row)) { row = new string[8]; row[0] = kv.Value.Key; row[7] = w; byW[w] = row; }
-                row[m + 1] = kv.Value.Value.ToString(m == 3 || m == 5 ? "0" : "0.0") + UnitA[m] + (goldSet.Contains(kv.Key) ? " ★" : "");
-            }
-            return byW.Values.OrderByDescending(r => { int n; mastery.TryGetValue(r[7], out n); return n; }).ToList();
-        }
         static readonly System.Collections.Generic.HashSet<string> goldSet = new System.Collections.Generic.HashSet<string>();
         // la partie serveur du mod tire un objet du jeu dans le palier et l'envoie par message
         internal static void SendRewardPub(int tier, string label, string tpl = null) { SendReward(tier, label, tpl); }
@@ -801,7 +766,6 @@ namespace PraEDLab.TrainingDay
             try { var r = Post("/trainingday/reward", "{\"tier\":" + tier + ",\"preview\":true}"); if (r == null) return null; int i = r.IndexOf("\"tpl\":\""); return i < 0 ? null : r.Substring(i + 7, 24); }
             catch (Exception e) { PostersPlugin.Log.LogWarning("[range day] apercu : " + e.Message); return null; }
         }
-        internal static System.Collections.Generic.List<Transform> Stands() { return FindStands() ? stands : null; }
         static readonly string[] Taunts = { "t'as eu ce que tu mérites.", "même un Scav aveugle fait mieux.", "le stand a porté plainte.", "voilà ta récompense, champion.", "les cibles se moquent encore de toi.", "c'est pas la taille du flingue qui compte… apparemment si.", "garde ça, ça te servira plus que ton arme.", "Ragman lui-même a ri.", "tes balles sont parties en vacances ?", "ce lot de consolation est déjà trop généreux." };
         static void SendReward(int tier, string label, string tpl = null)
         {
@@ -890,9 +854,7 @@ namespace PraEDLab.TrainingDay
             if (c == "fire:auto" && mode == 4) return false;
             return true;
         }
-        static string dayKey; static System.Collections.Generic.List<Daily> today; static Daily flash; static bool flashRolled; internal static float flashUntil;
-        // defi eclair : peut surgir une fois par session, 60 s pour le reussir une fois lance
-        internal static bool HasFlash() { return flash != null && DoneMedal(Today().IndexOf(flash)) == null; }
+        static string dayKey; static System.Collections.Generic.List<Daily> today; static Daily flash;
         internal static System.Collections.Generic.List<Daily> Today()
         {
             var key = DateTime.Now.ToString("yyyy-MM-dd");
@@ -926,7 +888,6 @@ namespace PraEDLab.TrainingDay
         }
         internal static readonly string[] DiffDay = { "FACILE", "MOYEN", "DIFFICILE", "DÉFI DU JOUR", "DÉFI ÉCLAIR · 60 S" };
         internal static readonly int[] DayXp = { 100, 200, 350, 500, 150 };
-        internal static readonly string[] TierBase = { "COMMUN", "COMMUN", "RARE", "RARE", "COMMUN" };
         static readonly int[] TierIdx = { 1, 1, 3, 3, 1 };
         /* 0.1.280 : 4 paliers seulement : absurde (0), commun (1), rare (3), epique (4) ; ni peu commun (2) ni legendaire (5) */
         internal static int Tier(int t) { t = Mathf.Clamp(t, 0, 4); return t == 2 ? 1 : t; }
@@ -993,7 +954,6 @@ namespace PraEDLab.TrainingDay
             if (!float.IsNaN(v) && (!doneVal.TryGetValue(i, out pv) || (lo ? v < pv : v > pv))) doneVal[i] = v;   // 0.1.76 : meilleur resultat du defi du jour
             doneToday[i] = names[medalRank]; SaveRecs();
         }
-        static readonly System.Collections.Generic.List<Transform> stands = new System.Collections.Generic.List<Transform>();
         static int desig, good; static float nextDesig;
         // 0.1.258 : CHASSE DE NUIT : lumieres coupees, un carton du fond s'allume a la fois
         static bool huntOn, huntNightPrev, huntScored; static int huntLit = -1, huntPrev = -1; static float huntNext, huntAt;
@@ -1131,18 +1091,6 @@ namespace PraEDLab.TrainingDay
             Vector3 o = cam.transform.position, r = cam.transform.right; float me = Vector3.Dot(rail[i].position - o, r); int rank = 0;
             for (int j = 0; j < rail.Count; j++) if (j != i && rail[j] != null && Vector3.Dot(rail[j].position - o, r) < me) rank++;
             return rank;
-        }
-        static bool FindStands()
-        {
-            stands.Clear(); good = 0;
-            foreach (var t in UnityEngine.Object.FindObjectsOfType<Transform>())
-                if (t.name.StartsWith("Target_stand") && t.gameObject.activeInHierarchy && (t.parent == null || !t.parent.name.StartsWith("Target_stand")) && !stands.Any(o2 => (o2.position - t.position).sqrMagnitude < 0.5f)) stands.Add(t);
-            var cam = Camera.main; if (stands.Count < 3 || cam == null) { PostersPlugin.Log.LogInfo("[range day] designation : " + stands.Count + " cible(s) sur pied trouvee(s)"); return false; }
-            var right = cam.transform.right; var o = cam.transform.position;
-            stands.Sort((a, b) => Vector3.Dot(a.position - o, right).CompareTo(Vector3.Dot(b.position - o, right)));
-            if (stands.Count > 3) stands.RemoveRange(3, stands.Count - 3);
-            PostersPlugin.Log.LogInfo("[range day] designation : " + string.Join(", ", stands.Select(x => x.name).ToArray()));
-            return true;
         }
         // la cible touchee peut etre une variante (cassee, changee) du meme pied : on prend le pied le plus proche
         static bool IsTarget(Transform t) { for (; t != null; t = t.parent) if (t.name.ToLowerInvariant().Contains("target")) return true; return false; }

@@ -29,7 +29,7 @@ namespace PraEDLab.TrainingDay
             PostersPlugin.Log.LogInfo("[nettoyage] cibles papier remplacees : " + paper + ", surfaces peintes nettoyees : " + painted + ", systemes d'impacts vides : " + sys + ", trous des cartons enleves : " + cart);
             try { RangeGame.Snd(EFT.UI.EUISoundType.MenuInspectorWindowOpen); } catch { }
         }
-        internal const string Ver = "1.1.26";
+        internal const string Ver = "1.1.27";
         void Awake()
         {
             DLog.cDebug = Config.Bind("Training Day", "Debug logs", false, "Writes Training Day diagnostic lines in the BepInEx log (for bug reports). Warnings and errors are always written");
